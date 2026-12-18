@@ -21,3 +21,7 @@ __pycache__/
 
 *.log
 modules/1_embeddings/embeddings_similarity_analysis.png
+
+# local vector stores / editor
+rag_vectorstore*/
+my_chroma_db/

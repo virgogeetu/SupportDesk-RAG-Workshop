@@ -1,11 +1,57 @@
-# SupportDesk-RAG: A Support Ticket Retrieval & Troubleshooting Assistant
+# SupportDesk RAG Workshop, plus my RAG and multi-agent experiments
 
-## Hands-On RAG Workshop with OpenAI
+> **Agentic AI course: retrieval, RAG and multi-agent work (Weeks 4 and 7)**
+> My working copy of the class RAG workshop. The workshop modules, notes and data are by the course instructor, [Jeevendra Singh (jeev1992)](https://github.com/jeev1992/SupportDesk-RAG-Workshop), and the full commit history is kept. My exercises, experiments and side projects are listed in the next section.
 
-### Workshop Overview
+## About this project
+
+SupportDesk-RAG is a support-ticket troubleshooting assistant, built up one module at a time: **embeddings → chunking → indexing → RAG pipeline → evaluation → agentic RAG**, using OpenAI, LangChain and Chroma over a synthetic ticket dataset.
+
+## What I did
+
+**Workshop experiments (in the module demos)**
+- *Embeddings:* tried out-of-domain queries ("How to make pizza") and added a **0.5 similarity cut-off** so irrelevant tickets are dropped. I also added a side-by-side comparison of best matches for different queries.
+- *Chunking / vector search:* added `similarity_search_with_score` to show raw distances, and compared plain top-k, **MMR** (diverse results) and **metadata-filtered** search on a database-timeout scenario.
+- *RAG pipeline:* rewrote the prompt to force bullet-point answers with **inline ticket citations** `[TICK-XXX]`. I also wrote `smart_rag()`, a **tiered-confidence router** that answers when retrieval is strong, flags moderate matches, and declines when nothing relevant is found.
+
+**My exercise solutions**: [`modules/1_embeddings/my_exercises`](modules/1_embeddings/my_exercises) and [`modules/2_chunking/my_exercises`](modules/2_chunking/my_exercises). These cover semantic-understanding tests, category filtering, a similarity heatmap, chunk-size comparison, multi-condition filters, persisting and reloading a vector store, and semantic vs. fixed chunking.
+
+**Side projects**
+- [`my_projects/finance_rag_varsity`](my_projects/finance_rag_varsity) is a **finance Q&A RAG bot**. It crawls the Zerodha Varsity sitemap, indexes every chapter in Chroma, and answers investing questions with a **history-aware retriever** (follow-up questions work) behind a Gradio chat UI.
+- [`my_projects/multi_agent_travel_planner`](my_projects/multi_agent_travel_planner) is the **Week 4 multi-agent travel planner** (Colab notebook). A LangGraph supervisor coordinates a deep-research itinerary agent (Tavily web search), a flight and hotel search agent (SerpAPI tools with Pydantic schemas), and a general travel scout that uses the itinerary agent as a sub-agent tool, with streaming output.
+
+## Skills practiced
+
+| Area | Specifics |
+|---|---|
+| Embeddings & similarity | OpenAI embeddings, cosine similarity, relevance thresholds, heatmaps |
+| Chunking | Fixed vs. recursive vs. semantic chunking, chunk-size/overlap trade-offs |
+| Vector search | Chroma, top-k vs. MMR, metadata filters, scored search, persistence |
+| RAG | LangChain LCEL pipelines, grounded prompts with citations, confidence-based fallbacks, conversational (history-aware) retrieval |
+| Evaluation | Retrieval and answer-quality evaluation sets |
+| Agents | Agentic RAG with tools; LangGraph multi-agent supervisor, deep agents, sub-agents as tools, web-search and API tools |
+
+## Run it
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env              # add your OPENAI_API_KEY
+python modules/1_embeddings/demo.py
+python modules/4_rag_pipeline/demo.py
+```
+
+---
+
+## Original project documentation
+
+## SupportDesk-RAG: A Support Ticket Retrieval & Troubleshooting Assistant
+
+### Hands-On RAG Workshop with OpenAI
+
+#### Workshop Overview
 This comprehensive workshop teaches you to build a production-ready Retrieval-Augmented Generation (RAG) system using OpenAI embeddings and language models. By the end, you'll have a working assistant that answers incident queries using retrieved ticket context, with strong safeguards against hallucinations.
 
-### Learning Objectives
+#### Learning Objectives
 - ✅ Generate and work with OpenAI embeddings
 - ✅ Master chunking strategies for optimal retrieval  
 - ✅ Compare 5 different indexing strategies (LlamaIndex)
@@ -16,9 +62,9 @@ This comprehensive workshop teaches you to build a production-ready Retrieval-Au
 
 ---
 
-## 🚀 Quick Start
+### 🚀 Quick Start
 
-### 1. Install Python 3.12 (one-time)
+#### 1. Install Python 3.12 (one-time)
 
 > ⚠️ **Python 3.13 and 3.14 are not supported** — `chromadb` depends on Pydantic V1 internals that were removed in Python 3.13+.
 
@@ -60,14 +106,14 @@ sudo apt install python3.12 python3.12-venv
 python3.12 --version
 ```
 
-### 2. Clone or open this repo
+#### 2. Clone or open this repo
 ```bash
 # If you already have the repo, skip this step
 git clone <your-repo-url>
 cd SupportDesk-RAG-Workshop
 ```
 
-### 3. Create a virtual environment (recommended)
+#### 3. Create a virtual environment (recommended)
 
 **Windows (PowerShell):**
 ```powershell
@@ -79,7 +125,7 @@ py -3.12 -m venv .venv
 python3.12 -m venv .venv
 ```
 
-### 4. Activate the virtual environment
+#### 4. Activate the virtual environment
 
 **Windows (PowerShell):**
 ```powershell
@@ -96,13 +142,13 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; .\.venv\Scripts\Acti
 source .venv/bin/activate
 ```
 
-### 5. Install dependencies
+#### 5. Install dependencies
 ```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 6. Configure OpenAI API
+#### 6. Configure OpenAI API
 
 **Windows (PowerShell):**
 ```powershell
@@ -121,7 +167,7 @@ OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 OPENAI_CHAT_MODEL=gpt-4o-mini
 ```
 
-### 7. Run a smoke test
+#### 7. Run a smoke test
 ```bash
 cd modules/1_embeddings
 python demo.py
@@ -131,9 +177,9 @@ If Module 1 runs, your environment is ready.
 
 ---
 
-## Workshop Modules
+### Workshop Modules
 
-### Module 1: Embeddings (`modules/1_embeddings/`)
+#### Module 1: Embeddings (`modules/1_embeddings/`)
 **Learn:**
 - Generate embeddings using OpenAI API
 - Compute semantic similarity scores
@@ -147,7 +193,7 @@ python demo.py
 
 ---
 
-### Module 2: Chunking (`modules/2_chunking/`)
+#### Module 2: Chunking (`modules/2_chunking/`)
 **Learn:**
 - Fixed-size vs recursive vs semantic chunking
 - Structure-aware splitting (Markdown/HTML)
@@ -161,7 +207,7 @@ python demo.py
 
 ---
 
-### Module 3: Indexing Strategies (`modules/3_indexing/`)
+#### Module 3: Indexing Strategies (`modules/3_indexing/`)
 **Learn:**
 - Vector Index - Semantic similarity search (most common)
 - Summary Index - High-level document summaries
@@ -179,7 +225,7 @@ python demo.py
 
 ---
 
-### Module 4: RAG Pipeline (`modules/4_rag_pipeline/`)
+#### Module 4: RAG Pipeline (`modules/4_rag_pipeline/`)
 **Learn:**
 - Complete RAG architecture
 - LangChain integration
@@ -194,7 +240,7 @@ python demo.py
 
 ---
 
-### Module 5: Evaluation (`modules/5_evaluation/`)
+#### Module 5: Evaluation (`modules/5_evaluation/`)
 **Learn:**
 - Two-layer evaluation approach (Retrieval + Generation)
 - Retrieval metrics (Precision@K, Recall@K, F1)
@@ -212,7 +258,7 @@ python demo.py
 
 ---
 
-### Module 6: Agentic RAG (`modules/6_agentic_rag/`)
+#### Module 6: Agentic RAG (`modules/6_agentic_rag/`)
 **Learn:**
 - Creating custom tools for LangChain agents
 - Building agents with OpenAI function calling
@@ -230,7 +276,7 @@ python demo.py
 
 ---
 
-### Run All Modules
+#### Run All Modules
 
 To run all module demos sequentially from the project root:
 
@@ -257,7 +303,7 @@ done
 
 ---
 
-## 📁 Repository Structure
+### 📁 Repository Structure
 
 ```
 SupportDesk-RAG-Workshop/
@@ -302,9 +348,9 @@ SupportDesk-RAG-Workshop/
 
 ---
 
-## ⚙️ Configuration
+### ⚙️ Configuration
 
-### Environment Variables
+#### Environment Variables
 
 Create a `.env` file with:
 
@@ -317,7 +363,7 @@ OPENAI_EMBEDDING_MODEL=text-embedding-3-small
 OPENAI_CHAT_MODEL=gpt-4o-mini
 ```
 
-### Model Options
+#### Model Options
 
 **Embeddings:**
 - `text-embedding-3-small` (1536 dims, recommended)
@@ -329,7 +375,7 @@ OPENAI_CHAT_MODEL=gpt-4o-mini
 
 ---
 
-## 💰 Cost Estimate
+### 💰 Cost Estimate
 
 Running all modules: **< $0.10**
 - Embeddings: ~$0.01 (20 tickets + queries)
@@ -339,7 +385,7 @@ See [OpenAI Pricing](https://openai.com/pricing) for current rates.
 
 ---
 
-## 🎯 Prerequisites
+### 🎯 Prerequisites
 
 - Python 3.12.x — **not 3.13/3.14**
 - OpenAI API key ([Get one here](https://platform.openai.com/api-keys))
@@ -348,9 +394,9 @@ See [OpenAI Pricing](https://openai.com/pricing) for current rates.
 
 ---
 
-## 🛠️ Troubleshooting
+### 🛠️ Troubleshooting
 
-### Python 3.13 / 3.14 — `chromadb` crashes on import
+#### Python 3.13 / 3.14 — `chromadb` crashes on import
 `chromadb` uses Pydantic V1 internally, which Python 3.13+ broke. You will see:
 ```
 pydantic.v1.errors.ConfigError: unable to infer type for attribute "chroma_server_nofile"
@@ -361,26 +407,26 @@ py -3.12 -m venv .venv
 ```
 Then re-run the install steps.
 
-### Virtual Environment Activation Fails (Windows PowerShell)
+#### Virtual Environment Activation Fails (Windows PowerShell)
 If you see an execution policy error:
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
-### `python` Command Not Found (Windows)
+#### `python` Command Not Found (Windows)
 Use:
 ```powershell
 py --version
 py -3.12 -m venv .venv
 ```
 
-### OpenAI API Errors
+#### OpenAI API Errors
 - Verify API key in `.env` file
 - Check credits: https://platform.openai.com/usage
 - Rate limits: Wait 60s if you get 429 errors
 
-### Import Errors
+#### Import Errors
 ```bash
 pip install --upgrade -r requirements.txt
 ```
@@ -391,13 +437,13 @@ pip uninstall -y -r requirements.txt
 pip install -r requirements.txt
 ```
 
-### Path Issues
+#### Path Issues
 - Always run demos from their module directory
 - Ensure `data/synthetic_tickets.json` exists
 
 ---
 
-## 📚 Additional Resources
+### 📚 Additional Resources
 
 - [LangChain Documentation](https://python.langchain.com/)
 - [LlamaIndex Documentation](https://docs.llamaindex.ai/)
@@ -407,12 +453,12 @@ pip install -r requirements.txt
 
 ---
 
-## 🤝 Contributing
+### 🤝 Contributing
 
 Found a bug or have suggestions? Open an issue or submit a pull request!
 
 ---
 
-## 📄 License
+### 📄 License
 
 MIT License - Feel free to use for learning and teaching!

@@ -185,7 +185,7 @@ print("="*80)
 # 2. Define what to do when information is missing
 # 3. Request citations for transparency and verification
 # 4. Set the role/persona for appropriate tone
-prompt_template = """You are SupportDesk AI, a technical support assistant that helps engineers troubleshoot issues using historical support ticket data.
+prompt_template = """Answer using only the context. Format as bullet points with ticket citations. Include inline citations [TICK-XXX] after each fact.
 
 CRITICAL RULES:
 1. Answer using ONLY information from the provided context.
@@ -338,6 +338,26 @@ print("\n" + "="*80)
 print("PART 7: Enhanced RAG with Answer Validation")
 print("="*80)
 
+def smart_rag(query, vector_store, qa_chain):
+    """RAG with intelligent fallbacks"""
+    # Get docs with scores (lower distance = better match)
+    docs_with_scores = vector_store.similarity_search_with_score(query, k=3)
+    
+    if not docs_with_scores:
+        return "No relevant tickets found."
+    
+    best_distance = docs_with_scores[0][1]
+    
+    if best_distance < 0.5:  # Very relevant
+        return qa_chain.invoke(query)
+    
+    elif best_distance < 1.0:  # Somewhat relevant
+        ticket_id = docs_with_scores[0][0].metadata['ticket_id']
+        return f"Found possibly relevant ticket ({ticket_id}), but confidence is moderate."
+    
+    else:  # Not relevant
+        return "I don't have relevant ticket history for this question."
+
 def rag_with_validation(query, retriever, llm, min_similarity_score=0.5):
     """
         RAG pipeline with additional validation and fallback.
@@ -404,6 +424,13 @@ rag_with_validation(
     llm,
     min_similarity_score=0.5
 )
+
+# My extension: tiered confidence routing with smart_rag()
+print("\n3. smart_rag() - tiered confidence routing:")
+if qa_chain:
+    for q in ["How to fix database connection timeouts?", "What is the capital of France?"]:
+        print(f"\nQ: {q}")
+        print(f"A: {smart_rag(q, vector_store, qa_chain)}")
 
 # ============================================================================
 # PART 8: Conversation with History (Multi-Turn RAG)

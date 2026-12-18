@@ -407,7 +407,7 @@ embeddings_model = OpenAIEmbeddings(
     model=os.getenv('OPENAI_EMBEDDING_MODEL', 'text-embedding-3-small')
 )
 
-query = "Authentication problems after password reset"
+query = "Database is timing out frequently"
 
 print("\nBuilding Chroma vector store...")
 
@@ -444,6 +444,18 @@ for i, doc in enumerate(chroma_results, 1):
     print(f"\n#{i}")
     print(f"Ticket: {doc.metadata['ticket_id']}")
     print(f"Category: {doc.metadata['category']}")
+ 
+ #-----------------------------------------------   
+ # Use similarity_search_with_score instead
+ #-----------------------------------------------
+print(f"\nSearching Score in Chroma: '{query}'")
+results_with_scores = chroma_store.similarity_search_with_score(query, k=3)
+
+print(f"\nTop {len(results_with_scores)} results:")
+for i, (doc, score) in enumerate(results_with_scores, 1):
+    print(f"\n#{i} - Distance: {score:.4f}")
+    print(f"Ticket: {doc.metadata['ticket_id']}")
+    print(f"Category: {doc.metadata['category']}")   
 
 # -----------------------------------------------------------------------------
 # MMR Search (Maximal Marginal Relevance)
@@ -479,7 +491,7 @@ for i, doc in enumerate(chroma_results, 1):
 # USE CASE: When you want varied perspectives, not just the "best" match
 # -----------------------------------------------------------------------------
 print("\n--- Using MMR for Diverse Results ---")
-mmr_results = chroma_store.max_marginal_relevance_search(query, k=3)
+mmr_results = chroma_store.max_marginal_relevance_search(query, k=5)
 
 print(f"\nMMR Results (more diverse):")
 for i, doc in enumerate(mmr_results, 1):
@@ -517,8 +529,8 @@ print("="*80)
 print("\nSearching only in 'Authentication' category:")
 filtered_results = chroma_store.similarity_search(
     query,
-    k=3,
-    filter={"category": "Authentication"}  # Only match this category
+    k=5,
+    filter={"category": "Database"}  # Only match this category
 )
 
 print(f"\nFiltered results ({len(filtered_results)}):")
